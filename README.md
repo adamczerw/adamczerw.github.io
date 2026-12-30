@@ -2,9 +2,25 @@
 
 I've collected and briefly described my (mainly) Data Science projects. I hope you find them interesting!
 
-## *Master's thesis: Agentic AI for legacy ERP automation*
+## *Master's thesis: A computer use agent for business software*
 
-I'm currently working on my master's thesis at Warsaw University of Technology, titled *"Agentic AI system for process automation in legacy ERP software"*. The idea is an agent that operates graphical interfaces the way a person would: it looks at the screen, decides what to click or type, and works through a business task step by step. Under the hood it's an **LLM** loop over screenshots, with **OmniParser** for locating UI elements, tested on an ERP instance running in **Docker**.
+For my master's thesis at Warsaw University of Technology, I built a computer use agent: an AI agent that operates software the way a person does. It looks at the screen, decides what to do next, and uses the mouse and keyboard, so it doesn't need an API.
+
+<video autoplay loop muted playsinline controls width="100%" poster="/assets/images/erp-agent-poster.jpg" aria-label="The agent reads three PDF spec sheets, works out the quantities and issues an invoice in Dolibarr">
+  <source src="/assets/images/erp-agent.mp4" type="video/mp4">
+</video>
+
+*A real run, about 6x faster. The agent reads three PDF spec sheets, corrects the ordered quantities and issues the invoice. The text at the bottom is the model's own output. The zooms and click markers were added in post-production.*
+
+I tested it on Dolibarr, an open-source ERP system, but very little in the agent is specific to ERP. The same approach should carry over to other applications.
+
+The agent works really well. I built a set of business tasks to test it, on top of the open-source OpenAdapt framework, and it solves almost all of them, run after run, including ones that take more than 50 steps. After each task, SQL checks verify what really changed in the database. A task costs about $0.22 on average.
+
+The agent is written in Python. At each step, a multimodal LLM (Gemini on Vertex AI) gets a long prompt with instructions, the task description, a screenshot and the history of earlier steps. It returns its reasoning and one action as JSON. This is not Google's built-in Computer Use tool: I use Gemini as a regular model, and I built the planning, the set of actions, the step history and the desktop control myself. The application runs on a virtual desktop in Docker, which the agent controls through a VNC client I wrote for it.
+
+At first I expected to need a separate model to locate buttons and fields, so I deployed OmniParser (a tool for grounding) on a GPU machine in AWS. I had to write to AWS support before they let me start one. In the end it wasn't needed: Gemini turned out to be accurate enough to give the click coordinates itself.
+
+The code will be available soon.
 
 ## *Satellite Tracking*
 
